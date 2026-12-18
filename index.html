@@ -1,1824 +1,750 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>学科成绩评估与分析系统</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Google Font: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-        .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学科成绩评估与分析系统</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Font: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Hidden File Input for JSON Import -->
-    <input type="file" id="import-json-file" accept=".json" class="hidden" onchange="importJSON(event)">
+  <!-- Hidden File Input for JSON Import -->
+  <input type="file" id="import-json-file" accept=".json" class="hidden" onchange="importJSON(event)">
 
-    <!-- Confirmation Modal -->
-    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center hidden">
-        <div class="bg-white rounded-2xl p-6 max-w-sm w-full mx-4 shadow-xl border border-slate-200/80">
-            <h3 class="text-lg font-bold text-slate-800 mb-2" id="confirm-modal-title">确认操作</h3>
-            <p class="text-slate-600 text-sm mb-6" id="confirm-modal-msg">您确定要执行此操作吗？</p>
-            <div class="flex justify-end gap-2.5">
-                <button id="confirm-modal-cancel" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">取消</button>
-                <button id="confirm-modal-action" class="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition-colors">确定</button>
-            </div>
-        </div>
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal"
+    class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+    <div class="bg-white rounded-2xl p-6 max-w-sm w-full mx-4 shadow-xl border border-slate-200/80">
+      <h3 class="text-lg font-bold text-slate-800 mb-2" id="confirm-modal-title">确认操作</h3>
+      <p class="text-slate-600 text-sm mb-6" id="confirm-modal-msg">您确定要执行此操作吗？</p>
+      <div class="flex justify-end gap-2.5">
+        <button id="confirm-modal-cancel"
+          class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">取消</button>
+        <button id="confirm-modal-action"
+          class="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition-colors">确定</button>
+      </div>
     </div>
+  </div>
 
-    <!-- 从已有学期导入学科弹窗 -->
-    <div id="import-subjects-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center hidden">
-        <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-xl border border-slate-200/80">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20"></path></svg>
-                    从已有学期导入学科结构
-                </h3>
-                <button onclick="closeImportSubjectsModal()" class="text-slate-400 hover:text-slate-600">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+  <!-- 从已有学期导入学科弹窗 -->
+  <div id="import-subjects-modal"
+    class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+    <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-xl border border-slate-200/80">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20">
+            </path>
+          </svg>
+          从已有学期导入学科结构
+        </h3>
+        <button onclick="closeImportSubjectsModal()" class="text-slate-400 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="import-subjects-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">选择目标来源（年级与学期）：</label>
+          <select id="import-source-select" onchange="renderImportSubjectsList()"
+            class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+          </select>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label class="block text-xs font-semibold text-slate-600 uppercase">选择要导入的学科：</label>
+            <button type="button" onclick="toggleSelectAllImportSubjects()" id="toggle-import-select-all"
+              class="text-xs text-teal-600 hover:underline font-medium">全选 / 取消</button>
+          </div>
+
+          <div id="import-subjects-list"
+            class="max-h-52 overflow-y-auto custom-scrollbar space-y-2 p-3 bg-slate-50 rounded-xl border border-slate-200/80">
+          </div>
+        </div>
+
+        <div class="p-2.5 bg-teal-50/70 rounded-xl text-[11px] text-teal-800 leading-relaxed border border-teal-200/80">
+          提示：导入后将保留原学科的<b>名称</b>、<b>学点</b>与<b>得分权重占比</b>；成绩及标星状态将置为初始状态。
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeImportSubjectsModal()"
+            class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">取消</button>
+          <button type="submit"
+            class="px-4 py-2 text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 rounded-xl shadow-sm">确认导入到当前学期</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Global Settings Modal -->
+  <div id="settings-modal"
+    class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+    <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-xl border border-slate-200/80">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+            </path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z">
+            </path>
+          </svg>
+          系统设置与账号同步
+        </h3>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 账号登入卡片 -->
+      <div class="mb-4 bg-slate-50/70 p-4 rounded-2xl border border-slate-200/90 space-y-3">
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-600">
+          <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+          </svg>
+          账号登入
+        </label>
+
+        <!-- 未登入状态 -->
+        <div id="logged-out-view">
+          <button id="login-btn" type="button" onclick="loginWithGoogle(); closeSettingsModal()"
+            class="w-full bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 border border-slate-200 px-4 py-2.5 rounded-xl text-sm font-bold shadow-sm flex items-center justify-center gap-2.5 transition-all">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path fill="#4285F4"
+                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+              <path fill="#34A853"
+                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+              <path fill="#FBBC05"
+                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+              <path fill="#EA4335"
+                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+            </svg>
+            <span>登入</span>
+          </button>
+        </div>
+
+        <!-- 已登入状态 -->
+        <div id="logged-in-view" class="hidden flex items-center gap-3.5 pt-0.5">
+          <!-- 左侧头像容器（支持 Google 头像与默认人像 SVG 兜底） -->
+          <div class="w-14 h-14 rounded-full flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+            <img id="user-avatar-img" src="" alt="用户头像" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover hidden">
+            <svg id="user-avatar-fallback" class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+            </svg>
+          </div>
+
+          <!-- 右侧用户名与登出按钮 -->
+          <div class="flex-1 min-w-0 flex flex-col gap-2">
+            <div id="user-info" class="text-sm font-bold text-slate-800 truncate px-1" title=""></div>
+            <button id="logout-btn" type="button" onclick="logoutGoogle(); closeSettingsModal()"
+              class="w-full bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5 shadow-sm">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+              </svg>
+              登出
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <form id="settings-form" class="space-y-4">
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <button type="button" onclick="toggleWeightCollapse()"
+            class="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100/80 flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+              <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4">
+                </path>
+              </svg>
+              <span>默认得分权重占比</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="weight-preview-badge"
+                class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">30
+                / 30 / 40</span>
+              <svg id="weight-arrow-icon" class="w-4 h-4 text-slate-400 transform transition-transform duration-200"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </div>
+          </button>
+
+          <div id="weight-collapse-content" class="hidden p-3.5 bg-white border-t border-slate-200 space-y-3">
+            <p class="text-[11px] text-slate-400">修改后新建的学科将默认采用此权重比例：</p>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <span class="text-[11px] font-medium text-slate-500">课业占比 %</span>
+                <input type="number" id="global-w-cw" min="0" max="100" required
+                  class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-sm mt-0.5 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none">
+              </div>
+              <div>
+                <span class="text-[11px] font-medium text-slate-500">评估占比 %</span>
+                <input type="number" id="global-w-ass" min="0" max="100" required
+                  class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-sm mt-0.5 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none">
+              </div>
+              <div>
+                <span class="text-[11px] font-medium text-slate-500">期末占比 %</span>
+                <input type="number" id="global-w-exam" min="0" max="100" required
+                  class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-sm mt-0.5 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none">
+              </div>
+            </div>
+            <div id="global-weight-sum-bar"
+              class="p-2 rounded-lg text-xs flex justify-between items-center bg-slate-100 text-slate-700">
+              <span>当前权重总和：</span>
+              <span id="global-weight-sum-val" class="font-bold">100%</span>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="apply-to-existing-subjects"
+                  class="w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500">
+                <span class="text-xs text-slate-600">同时将此默认权重覆盖应用到现有所有学科</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeSettingsModal()"
+            class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">取消</button>
+          <button type="submit"
+            class="px-4 py-2 text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 rounded-xl shadow-sm">保存设置</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Subject Edit Modal -->
+  <div id="subject-modal"
+    class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+    <div
+      class="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-xl border border-slate-200/80 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold text-slate-800" id="subject-modal-title">编辑学科信息</h3>
+        <button onclick="closeSubjectModal()" class="text-slate-400 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="subject-form" class="space-y-4">
+        <input type="hidden" id="edit-subject-id">
+
+        <!-- 根据权重占比计算得分勾选项 -->
+        <div class="p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="edit-is-weighted" onchange="toggleWeightedStateInModal()"
+              class="w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500">
+            <span class="text-xs font-semibold text-slate-700">根据权重占比计算得分</span>
+          </label>
+        </div>
+
+        <!-- 分类 1：基础信息 -->
+        <div class="space-y-3 pt-1">
+          <div class="text-xs font-bold text-teal-600">基础信息与学点</div>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="col-span-2">
+              <label class="block text-xs font-medium text-slate-500 mb-1">学科名称</label>
+              <input type="text" id="edit-name" required
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">学点 (学分)</label>
+              <input type="number" id="edit-credits" step="0.5" min="0" required
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">最后得分 (0-100 或 "-")</label>
+            <input type="text" id="edit-final-score"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm font-bold text-slate-800"
+              placeholder="0-100 或 -">
+          </div>
+        </div>
+
+        <!-- 分类 2：各项成绩 -->
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <div class="text-xs font-bold text-teal-600">成绩分值 (无成绩请输入 "-")</div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <span class="text-[11px] text-slate-500">课业得分</span>
+              <input type="text" id="edit-cw" required
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm mt-0.5"
+                placeholder="0-100 或 -">
+            </div>
+            <div>
+              <span class="text-[11px] text-slate-500">学习评估得分</span>
+              <input type="text" id="edit-ass" required
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm mt-0.5"
+                placeholder="0-100 或 -">
+            </div>
+            <div>
+              <span class="text-[11px] text-slate-500">期末考得分</span>
+              <input type="text" id="edit-exam" required
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm mt-0.5"
+                placeholder="0-100 或 -">
+            </div>
+          </div>
+        </div>
+
+        <!-- 分类 3：权重配置 -->
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-teal-600">当前学科权重占比 (%)</span>
+            <button type="button" onclick="resetDefaultWeightInModal()"
+              class="text-[11px] text-teal-600 hover:underline font-medium">恢复全局默认</button>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <span class="text-[11px] text-slate-500">课业占比%</span>
+              <input type="number" id="edit-w-cw" min="0" max="100"
+                class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm mt-0.5">
+            </div>
+            <div>
+              <span class="text-[11px] text-slate-500">评估占比%</span>
+              <input type="number" id="edit-w-ass" min="0" max="100"
+                class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm mt-0.5">
+            </div>
+            <div>
+              <span class="text-[11px] text-slate-500">期末占比%</span>
+              <input type="number" id="edit-w-exam" min="0" max="100"
+                class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm mt-0.5">
+            </div>
+          </div>
+          <div id="weight-sum-bar"
+            class="mt-2 p-2 rounded-xl text-xs flex justify-between items-center bg-slate-100 text-slate-700">
+            <span>权重总和：</span>
+            <span id="weight-sum-val" class="font-bold">100%</span>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeSubjectModal()"
+            class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">取消</button>
+          <button type="submit"
+            class="px-4 py-2 text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 rounded-xl shadow-sm">保存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 顶部绿蓝渐变通栏 Banner -->
+  <header class="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 text-white shadow-md">
+    <div class="w-full mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-7">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">学业成绩评估与分析系统</h1>
+          <p class="text-xs sm:text-sm text-teal-100 mt-1">多年级学点积分 · 双学期加权平均与趋势分析</p>
+
+          <!-- 顶栏主操作按钮组（磨砂按钮 + 纯白按钮层次） -->
+          <div class="flex flex-wrap items-center gap-2.5 mt-5">
+            <button id="nav-btn-table" onclick="switchPage('table')"
+              class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all duration-150 bg-white text-teal-700 shadow-sm whitespace-nowrap">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+              <span>成绩表格</span>
+            </button>
+            <button id="nav-btn-analytics" onclick="switchPage('analytics')"
+              class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all duration-150 bg-white/15 hover:bg-white/25 text-white border border-white/25 whitespace-nowrap">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path>
+              </svg>
+              <span>数据图表</span>
+            </button>
+            <button onclick="openSettingsModal()"
+              class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all duration-150 bg-white hover:bg-slate-50 text-slate-800 shadow-sm relative whitespace-nowrap"
+              title="系统设置与默认权重">
+              <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                </path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              </svg>
+              <span>系统设置</span>
+              <span id="nav-sync-indicator" class="hidden w-2 h-2 rounded-full bg-emerald-500"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full mx-auto px-4 sm:px-8 lg:px-12 py-6 flex-1">
+
+    <!-- 4 张统一纯白灰影核心统计卡片 -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div
+        class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md shadow-slate-200/70 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 text-xs font-medium" id="card-grade-title">未选择年级 · 学年总平均</span>
+          <span
+            class="px-2 py-0.5 bg-teal-50 text-teal-700 border border-teal-200/80 rounded-md text-[11px] font-semibold">Yearly</span>
+        </div>
+        <div class="mt-3">
+          <div id="card-yearly-avg" class="text-3xl font-extrabold text-teal-600 tracking-tight">0.00</div>
+          <div class="text-[11px] text-slate-400 mt-1">计算公式：(Sem1 + Sem2) / 2</div>
+        </div>
+      </div>
+
+      <div
+        class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md shadow-slate-200/70 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 text-xs font-medium">第一学期 · 上半年平均</span>
+          <span
+            class="px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200/80 rounded-md text-[11px] font-semibold">Sem
+            1</span>
+        </div>
+        <div class="mt-3">
+          <div id="card-sem1-avg" class="text-3xl font-extrabold text-slate-900 tracking-tight">0.00</div>
+          <div id="card-sem1-credits" class="text-[11px] text-slate-400 mt-1">累计有效学点：0 学点</div>
+        </div>
+      </div>
+
+      <div
+        class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md shadow-slate-200/70 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 text-xs font-medium">第二学期 · 下半年平均</span>
+          <span
+            class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/80 rounded-md text-[11px] font-semibold">Sem
+            2</span>
+        </div>
+        <div class="mt-3">
+          <div id="card-sem2-avg" class="text-3xl font-extrabold text-slate-900 tracking-tight">0.00</div>
+          <div id="card-sem2-credits" class="text-[11px] text-slate-400 mt-1">累计有效学点：0 学点</div>
+        </div>
+      </div>
+
+      <div
+        class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md shadow-slate-200/70 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 text-xs font-medium">当前年级已录学科</span>
+          <button onclick="clearAllDataPrompt()"
+            class="text-[11px] text-slate-400 hover:text-rose-600 flex items-center gap-1 transition-colors"
+            title="清空全部数据">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+              </path>
+            </svg>
+            清空
+          </button>
+        </div>
+        <div class="mt-3">
+          <div id="card-total-subjects" class="text-3xl font-extrabold text-slate-900 tracking-tight">0 <span
+              class="text-sm font-normal text-slate-400">门</span></div>
+          <div id="card-total-points" class="text-[11px] text-slate-400 mt-1">年度学科总积分：0.0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 1: GRADE TABLE VIEW -->
+    <section id="page-table" class="space-y-4">
+      <div
+        class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-md shadow-slate-200/70">
+        <div class="flex items-center gap-2 flex-wrap">
+          <label for="grade-select"
+            class="text-xs font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">年级选项：</label>
+          <select id="grade-select" onchange="switchGrade(this.value)"
+            class="px-3 py-2 border border-slate-200 rounded-xl text-xs font-bold bg-teal-50/70 text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+          </select>
+
+          <button onclick="addNewGradePrompt()"
+            class="px-3 py-2 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 rounded-xl text-xs font-semibold flex items-center gap-1 transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            添加年级
+          </button>
+
+          <button id="delete-grade-btn" onclick="deleteCurrentGradePrompt()"
+            class="px-3 py-2 border border-slate-200 hover:bg-rose-50 hover:border-rose-200 text-slate-500 hover:text-rose-600 rounded-xl text-xs font-medium transition-colors"
+            title="删除当前所选年级">
+            删除当前年级
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
+          <div class="flex bg-slate-100 p-1 rounded-xl">
+            <button id="sem-tab-1" onclick="switchSemester(1)"
+              class="px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-teal-700 shadow-sm">
+              上半年 (Sem 1)
+            </button>
+            <button id="sem-tab-2" onclick="switchSemester(2)"
+              class="px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+              下半年 (Sem 2)
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 border-l border-slate-200 pl-2.5">
+            <div class="relative inline-block text-left">
+              <button onclick="toggleExportMenu()"
+                class="px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                <span>导出备份</span>
+                <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </button>
+              <div id="export-dropdown-menu"
+                class="hidden absolute right-0 mt-1.5 w-36 bg-white border border-slate-200 rounded-xl shadow-lg z-40 py-1 text-xs">
+                <button onclick="exportJSON(); hideExportMenu();"
+                  class="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+                  <span>导出 JSON</span>
                 </button>
-            </div>
-
-            <form id="import-subjects-form" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">选择目标来源（年级与学期）：</label>
-                    <select id="import-source-select" onchange="renderImportSubjectsList()" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
-                    </select>
-                </div>
-
-                <div>
-                    <div class="flex justify-between items-center mb-1.5">
-                        <label class="block text-xs font-semibold text-slate-600 uppercase">选择要导入的学科：</label>
-                        <button type="button" onclick="toggleSelectAllImportSubjects()" id="toggle-import-select-all" class="text-xs text-teal-600 hover:underline font-medium">全选 / 取消</button>
-                    </div>
-                    
-                    <div id="import-subjects-list" class="max-h-52 overflow-y-auto custom-scrollbar space-y-2 p-3 bg-slate-50 rounded-xl border border-slate-200/80">
-                    </div>
-                </div>
-
-                <div class="p-2.5 bg-teal-50/70 rounded-xl text-[11px] text-teal-800 leading-relaxed border border-teal-200/80">
-                    提示：导入后将保留原学科的<b>名称</b>、<b>学点</b>与<b>得分权重占比</b>；成绩及标星状态将置为初始状态。
-                </div>
-
-                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                    <button type="button" onclick="closeImportSubjectsModal()" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">取消</button>
-                    <button type="submit" class="px-4 py-2 text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 rounded-xl shadow-sm">确认导入到当前学期</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Global Settings Modal -->
-    <div id="settings-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center hidden">
-        <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-xl border border-slate-200/80">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    系统设置与账号同步
-                </h3>
-                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                <button onclick="exportCSV(); hideExportMenu();"
+                  class="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                  <span>导出 CSV</span>
                 </button>
-            </div>
-            
-            <!-- 账号登入卡片 -->
-            <div class="mb-4 bg-slate-50/70 p-4 rounded-2xl border border-slate-200/90 space-y-3">
-                <label class="flex items-center gap-2 text-xs font-bold text-slate-600">
-                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
-                    账号登入
-                </label>
-
-                <!-- 未登入状态 -->
-                <div id="logged-out-view">
-                    <button id="login-btn" type="button" onclick="loginWithGoogle(); closeSettingsModal()" class="w-full bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 border border-slate-200 px-4 py-2.5 rounded-xl text-sm font-bold shadow-sm flex items-center justify-center gap-2.5 transition-all">
-                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-                        <span>登入</span>
-                    </button>
-                </div>
-
-                <!-- 已登入状态 -->
-                <div id="logged-in-view" class="hidden flex items-center gap-3.5 pt-0.5">
-                    <!-- 左侧头像容器（支持 Google 头像与默认人像 SVG 兜底） -->
-                    <div class="w-14 h-14 rounded-full flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
-                        <img id="user-avatar-img" src="" alt="用户头像" referrerpolicy="no-referrer" class="w-full h-full object-cover hidden">
-                        <svg id="user-avatar-fallback" class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-                    </div>
-
-                    <!-- 右侧用户名与登出按钮 -->
-                    <div class="flex-1 min-w-0 flex flex-col gap-2">
-                        <div id="user-info" class="text-sm font-bold text-slate-800 truncate px-1" title=""></div>
-                        <button id="logout-btn" type="button" onclick="logoutGoogle(); closeSettingsModal()" class="w-full bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5 shadow-sm">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-                            登出
-                        </button>
-                    </div>
-                </div>
+              </div>
             </div>
 
-            <form id="settings-form" class="space-y-4">
-                <div class="border border-slate-200 rounded-xl overflow-hidden">
-                    <button type="button" onclick="toggleWeightCollapse()" class="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100/80 flex items-center justify-between transition-colors">
-                        <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                            <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
-                            <span>默认得分权重占比</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span id="weight-preview-badge" class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">30 / 30 / 40</span>
-                            <svg id="weight-arrow-icon" class="w-4 h-4 text-slate-400 transform transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                        </div>
-                    </button>
+            <button onclick="triggerImportJSON()"
+              class="px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+              </svg>
+              导入 JSON
+            </button>
 
-                    <div id="weight-collapse-content" class="hidden p-3.5 bg-white border-t border-slate-200 space-y-3">
-                        <p class="text-[11px] text-slate-400">修改后新建的学科将默认采用此权重比例：</p>
-                        <div class="grid grid-cols-3 gap-3">
-                            <div>
-                                <span class="text-[11px] font-medium text-slate-500">课业占比 %</span>
-                                <input type="number" id="global-w-cw" min="0" max="100" required class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-sm mt-0.5 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none">
-                            </div>
-                            <div>
-                                <span class="text-[11px] font-medium text-slate-500">评估占比 %</span>
-                                <input type="number" id="global-w-ass" min="0" max="100" required class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-sm mt-0.5 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none">
-                            </div>
-                            <div>
-                                <span class="text-[11px] font-medium text-slate-500">期末占比 %</span>
-                                <input type="number" id="global-w-exam" min="0" max="100" required class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-sm mt-0.5 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none">
-                            </div>
-                        </div>
-                        <div id="global-weight-sum-bar" class="p-2 rounded-lg text-xs flex justify-between items-center bg-slate-100 text-slate-700">
-                            <span>当前权重总和：</span>
-                            <span id="global-weight-sum-val" class="font-bold">100%</span>
-                        </div>
-
-                        <div class="pt-2 border-t border-slate-100">
-                            <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" id="apply-to-existing-subjects" class="w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500">
-                                <span class="text-xs text-slate-600">同时将此默认权重覆盖应用到现有所有学科</span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                    <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">取消</button>
-                    <button type="submit" class="px-4 py-2 text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 rounded-xl shadow-sm">保存设置</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Subject Edit Modal -->
-    <div id="subject-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center hidden">
-        <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-xl border border-slate-200/80 max-h-[90vh] overflow-y-auto custom-scrollbar">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold text-slate-800" id="subject-modal-title">编辑学科信息</h3>
-                <button onclick="closeSubjectModal()" class="text-slate-400 hover:text-slate-600">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            <div class="relative inline-flex rounded-xl shadow-sm">
+              <button onclick="addNewSubject()"
+                class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-l-xl transition-colors flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                <span>新增学科</span>
+              </button>
+              <button onclick="toggleAddSubjectDropdown()"
+                class="px-2 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold rounded-r-xl border-l border-teal-500 transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </button>
+              <div id="add-subject-dropdown-menu"
+                class="hidden absolute right-0 top-full mt-1.5 w-48 bg-white border border-slate-200 rounded-xl shadow-lg z-40 py-1 text-xs">
+                <button onclick="openImportSubjectsModal(); hideAddSubjectDropdown();"
+                  class="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2">
+                  <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20">
+                    </path>
+                  </svg>
+                  <span>从已有学期导入学科...</span>
                 </button>
+              </div>
             </div>
-            
-            <form id="subject-form" class="space-y-4">
-                <input type="hidden" id="edit-subject-id">
-                
-                <!-- 根据权重占比计算得分勾选项 -->
-                <div class="p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl">
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" id="edit-is-weighted" onchange="toggleWeightedStateInModal()" class="w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500">
-                        <span class="text-xs font-semibold text-slate-700">根据权重占比计算得分</span>
-                    </label>
-                </div>
-
-                <!-- 分类 1：基础信息 -->
-                <div class="space-y-3 pt-1">
-                    <div class="text-xs font-bold text-teal-600">基础信息与学点</div>
-                    <div class="grid grid-cols-3 gap-3">
-                        <div class="col-span-2">
-                            <label class="block text-xs font-medium text-slate-500 mb-1">学科名称</label>
-                            <input type="text" id="edit-name" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-500 mb-1">学点 (学分)</label>
-                            <input type="number" id="edit-credits" step="0.5" min="0" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-medium text-slate-500 mb-1">最后得分 (0-100 或 "-")</label>
-                        <input type="text" id="edit-final-score" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm font-bold text-slate-800" placeholder="0-100 或 -">
-                    </div>
-                </div>
-
-                <!-- 分类 2：各项成绩 -->
-                <div class="space-y-2 pt-2 border-t border-slate-100">
-                    <div class="text-xs font-bold text-teal-600">成绩分值 (无成绩请输入 "-")</div>
-                    <div class="grid grid-cols-3 gap-3">
-                        <div>
-                            <span class="text-[11px] text-slate-500">课业得分</span>
-                            <input type="text" id="edit-cw" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm mt-0.5" placeholder="0-100 或 -">
-                        </div>
-                        <div>
-                            <span class="text-[11px] text-slate-500">学习评估得分</span>
-                            <input type="text" id="edit-ass" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm mt-0.5" placeholder="0-100 或 -">
-                        </div>
-                        <div>
-                            <span class="text-[11px] text-slate-500">期末考得分</span>
-                            <input type="text" id="edit-exam" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm mt-0.5" placeholder="0-100 或 -">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 分类 3：权重配置 -->
-                <div class="space-y-2 pt-2 border-t border-slate-100">
-                    <div class="flex justify-between items-center">
-                        <span class="text-xs font-bold text-teal-600">当前学科权重占比 (%)</span>
-                        <button type="button" onclick="resetDefaultWeightInModal()" class="text-[11px] text-teal-600 hover:underline font-medium">恢复全局默认</button>
-                    </div>
-                    <div class="grid grid-cols-3 gap-3">
-                        <div>
-                            <span class="text-[11px] text-slate-500">课业占比%</span>
-                            <input type="number" id="edit-w-cw" min="0" max="100" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm mt-0.5">
-                        </div>
-                        <div>
-                            <span class="text-[11px] text-slate-500">评估占比%</span>
-                            <input type="number" id="edit-w-ass" min="0" max="100" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm mt-0.5">
-                        </div>
-                        <div>
-                            <span class="text-[11px] text-slate-500">期末占比%</span>
-                            <input type="number" id="edit-w-exam" min="0" max="100" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:outline-none text-sm mt-0.5">
-                        </div>
-                    </div>
-                    <div id="weight-sum-bar" class="mt-2 p-2 rounded-xl text-xs flex justify-between items-center bg-slate-100 text-slate-700">
-                        <span>权重总和：</span>
-                        <span id="weight-sum-val" class="font-bold">100%</span>
-                    </div>
-                </div>
-
-                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                    <button type="button" onclick="closeSubjectModal()" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">取消</button>
-                    <button type="submit" class="px-4 py-2 text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 rounded-xl shadow-sm">保存修改</button>
-                </div>
-            </form>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <!-- 顶部绿蓝渐变通栏 Banner -->
-    <header class="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 text-white shadow-md">
-        <div class="w-fullmx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-7">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">学业成绩评估与分析系统</h1>
-                    <p class="text-xs sm:text-sm text-teal-100 mt-1">多年级学点积分 · 双学期加权平均与趋势分析</p>
-
-                    <!-- 顶栏主操作按钮组（磨砂按钮 + 纯白按钮层次） -->
-                    <div class="flex flex-wrap items-center gap-2.5 mt-5">
-                        <button id="nav-btn-table" onclick="switchPage('table')" class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all duration-150 bg-white text-teal-700 shadow-sm whitespace-nowrap">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                            <span>成绩表格</span>
-                        </button>
-                        <button id="nav-btn-analytics" onclick="switchPage('analytics')" class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all duration-150 bg-white/15 hover:bg-white/25 text-white border border-white/25 whitespace-nowrap">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
-                            <span>数据图表</span>
-                        </button>
-                        <button onclick="openSettingsModal()" class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all duration-150 bg-white hover:bg-slate-50 text-slate-800 shadow-sm relative whitespace-nowrap" title="系统设置与默认权重">
-                            <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                            <span>系统设置</span>
-                            <span id="nav-sync-indicator" class="hidden w-2 h-2 rounded-full bg-emerald-500"></span>
-                        </button>
-                    </div>
-                </div>
-            </div>
+      <!-- Grade Table -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-md shadow-slate-200/70 overflow-hidden">
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr
+                class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-3.5 px-4 min-w-[160px] lg:w-1/4">学科名称</th>
+                <th class="py-3.5 px-3 w-20 lg:w-28 text-center">学点</th>
+                <th class="py-3.5 px-3 w-24 lg:w-32 text-center">课业</th>
+                <th class="py-3.5 px-3 w-28 lg:w-36 text-center">学习评估</th>
+                <th class="py-3.5 px-3 w-24 lg:w-32 text-center">期末考</th>
+                <th class="py-3.5 px-3 w-28 lg:w-36 text-center bg-slate-100/70">得分 (加权)</th>
+                <th class="py-3.5 px-3 w-28 lg:w-40 text-center bg-teal-50/50">积分 (得分×学点)</th>
+                <th class="py-3.5 px-3 w-28 lg:w-36 text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="grade-table-body" class="divide-y divide-slate-100 text-sm">
+            </tbody>
+            <tfoot class="bg-slate-50 border-t-2 border-slate-200 text-slate-700 font-medium">
+              <tr>
+                <td class="py-4 px-4 font-bold text-slate-800">学期汇总统计</td>
+                <td class="py-4 px-3 font-bold text-teal-700 text-center" id="foot-total-credits">0</td>
+                <td colspan="3" class="py-4 px-3 text-xs text-slate-400 italic">
+                  公式：学期总平均 = 积分总和 / 学点总和
+                </td>
+                <td class="py-4 px-3 font-semibold bg-slate-100/70 text-center" id="foot-avg-score">-</td>
+                <td class="py-4 px-3 font-bold text-teal-700 bg-teal-50/50 text-center" id="foot-total-points">0.00</td>
+                <td class="py-4 px-3 text-right pr-4">
+                  <div class="text-xs text-slate-500">当前学期总平均</div>
+                  <div class="text-lg font-extrabold text-teal-600" id="foot-sem-avg">0.00</div>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
         </div>
-    </header>
 
-    <main class="w-full mx-auto px-4 sm:px-8 lg:px-12 py-6 flex-1">
+        <div id="table-empty-state" class="hidden py-12 text-center">
+          <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+            </path>
+          </svg>
+          <p class="text-slate-500 text-sm" id="empty-state-msg">当前年级及学期尚未添加任何学科</p>
+          <div class="mt-3 flex items-center justify-center gap-2">
+            <button id="empty-add-btn" onclick="addNewSubject()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-teal-600 text-white hover:bg-teal-700 text-xs font-semibold rounded-xl shadow-sm transition-colors">
+              + 立即添加学科
+            </button>
+            <button onclick="openImportSubjectsModal()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold rounded-xl transition-colors">
+              从已有学期导入...
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        <!-- 4 张统一纯白灰影核心统计卡片 -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md shadow-slate-200/70 flex flex-col justify-between">
-                <div class="flex items-center justify-between">
-                    <span class="text-slate-500 text-xs font-medium" id="card-grade-title">未选择年级 · 学年总平均</span>
-                    <span class="px-2 py-0.5 bg-teal-50 text-teal-700 border border-teal-200/80 rounded-md text-[11px] font-semibold">Yearly</span>
-                </div>
-                <div class="mt-3">
-                    <div id="card-yearly-avg" class="text-3xl font-extrabold text-teal-600 tracking-tight">0.00</div>
-                    <div class="text-[11px] text-slate-400 mt-1">计算公式：(Sem1 + Sem2) / 2</div>
-                </div>
+    <!-- PAGE 2: ANALYTICS & CHARTS VIEW -->
+    <section id="page-analytics" class="hidden space-y-6">
+      <div
+        class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-md shadow-slate-200/70 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z">
+            </path>
+          </svg>
+          <span class="font-bold text-slate-800 text-sm">图表筛选维度</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+          <div class="flex items-center gap-2 flex-1 sm:flex-none">
+            <label for="chart-filter-grade" class="text-xs font-semibold text-slate-500 whitespace-nowrap">年级：</label>
+            <select id="chart-filter-grade" onchange="updateAnalyticsView()"
+              class="w-full sm:w-auto px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2 flex-1 sm:flex-none">
+            <label for="chart-filter-sem" class="text-xs font-semibold text-slate-500 whitespace-nowrap">学期：</label>
+            <select id="chart-filter-sem" onchange="updateAnalyticsView()"
+              class="w-full sm:w-auto px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+              <option value="1">上半年 (Sem 1)</option>
+              <option value="2">下半年 (Sem 2)</option>
+              <option value="all" selected>全年对比 (Sem 1 vs Sem 2)</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2 flex-1 sm:flex-none">
+            <label for="chart-filter-sub" class="text-xs font-semibold text-slate-500 whitespace-nowrap">学科：</label>
+            <select id="chart-filter-sub" onchange="updateAnalyticsView()"
+              class="w-full sm:w-auto px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+              <option value="all" selected>全部学科</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div
+          class="bg-white border border-slate-200/80 shadow-md shadow-slate-200/70 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-emerald-600 font-semibold uppercase tracking-wider">最高得分学科</span>
+            <div id="stat-highest-name" class="font-bold text-slate-800 text-base mt-0.5">-</div>
+          </div>
+          <span id="stat-highest-score" class="text-2xl font-black text-emerald-600">0</span>
+        </div>
+
+        <div
+          class="bg-white border border-slate-200/80 shadow-md shadow-slate-200/70 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-amber-600 font-semibold uppercase tracking-wider">最低得分学科</span>
+            <div id="stat-lowest-name" class="font-bold text-slate-800 text-base mt-0.5">-</div>
+          </div>
+          <span id="stat-lowest-score" class="text-2xl font-black text-amber-600">0</span>
+        </div>
+
+        <div
+          class="bg-white border border-slate-200/80 shadow-md shadow-slate-200/70 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-teal-600 font-semibold uppercase tracking-wider">筛选范围内平均分</span>
+            <div id="stat-filtered-count" class="text-xs text-slate-400 mt-0.5">共 0 门学科</div>
+          </div>
+          <span id="stat-filtered-avg" class="text-2xl font-black text-teal-600">0.00</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div
+          class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md shadow-slate-200/70 flex flex-col">
+          <div class="flex justify-between items-center mb-4">
+            <div>
+              <h3 class="font-bold text-slate-800 text-base">学科得分与学期基准线对比图</h3>
+              <p class="text-xs text-slate-400">红虚线为对应学期的总平均分基准线</p>
             </div>
+            <span
+              class="text-xs bg-teal-50 text-teal-700 border border-teal-200/80 px-2.5 py-1 rounded-full font-semibold"
+              id="bar-chart-subtitle">视角图</span>
+          </div>
+          <div class="relative flex-1 min-h-[320px] lg:min-h-[400px] w-full">
+            <canvas id="mainBarChart"></canvas>
+          </div>
+        </div>
 
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md shadow-slate-200/70 flex flex-col justify-between">
-                <div class="flex items-center justify-between">
-                    <span class="text-slate-500 text-xs font-medium">第一学期 · 上半年平均</span>
-                    <span class="px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200/80 rounded-md text-[11px] font-semibold">Sem 1</span>
-                </div>
-                <div class="mt-3">
-                    <div id="card-sem1-avg" class="text-3xl font-extrabold text-slate-900 tracking-tight">0.00</div>
-                    <div id="card-sem1-credits" class="text-[11px] text-slate-400 mt-1">累计有效学点：0 学点</div>
-                </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md shadow-slate-200/70 flex flex-col">
+          <div class="mb-4">
+            <h3 class="font-bold text-slate-800 text-base">成绩分布区间占比</h3>
+            <p class="text-xs text-slate-400">根据学科最终加权得分划分</p>
+          </div>
+          <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
+            <canvas id="distributionPieChart"></canvas>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-xs text-slate-500">
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 优秀
+              (≥80)</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> 中等 (60-79)
             </div>
-
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md shadow-slate-200/70 flex flex-col justify-between">
-                <div class="flex items-center justify-between">
-                    <span class="text-slate-500 text-xs font-medium">第二学期 · 下半年平均</span>
-                    <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/80 rounded-md text-[11px] font-semibold">Sem 2</span>
-                </div>
-                <div class="mt-3">
-                    <div id="card-sem2-avg" class="text-3xl font-extrabold text-slate-900 tracking-tight">0.00</div>
-                    <div id="card-sem2-credits" class="text-[11px] text-slate-400 mt-1">累计有效学点：0 学点</div>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md shadow-slate-200/70 flex flex-col justify-between">
-                <div class="flex items-center justify-between">
-                    <span class="text-slate-500 text-xs font-medium">当前年级已录学科</span>
-                    <button onclick="clearAllDataPrompt()" class="text-[11px] text-slate-400 hover:text-rose-600 flex items-center gap-1 transition-colors" title="清空全部数据">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                        清空
-                    </button>
-                </div>
-                <div class="mt-3">
-                    <div id="card-total-subjects" class="text-3xl font-extrabold text-slate-900 tracking-tight">0 <span class="text-sm font-normal text-slate-400">门</span></div>
-                    <div id="card-total-points" class="text-[11px] text-slate-400 mt-1">年度学科总积分：0.0</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- PAGE 1: GRADE TABLE VIEW -->
-        <section id="page-table" class="space-y-4">
-            <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-md shadow-slate-200/70">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <label for="grade-select" class="text-xs font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">年级选项：</label>
-                    <select id="grade-select" onchange="switchGrade(this.value)" class="px-3 py-2 border border-slate-200 rounded-xl text-xs font-bold bg-teal-50/70 text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
-                    </select>
-                    
-                    <button onclick="addNewGradePrompt()" class="px-3 py-2 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 rounded-xl text-xs font-semibold flex items-center gap-1 transition-colors">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                        添加年级
-                    </button>
-
-                    <button id="delete-grade-btn" onclick="deleteCurrentGradePrompt()" class="px-3 py-2 border border-slate-200 hover:bg-rose-50 hover:border-rose-200 text-slate-500 hover:text-rose-600 rounded-xl text-xs font-medium transition-colors" title="删除当前所选年级">
-                        删除当前年级
-                    </button>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
-                    <div class="flex bg-slate-100 p-1 rounded-xl">
-                        <button id="sem-tab-1" onclick="switchSemester(1)" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-teal-700 shadow-sm">
-                            上半年 (Sem 1)
-                        </button>
-                        <button id="sem-tab-2" onclick="switchSemester(2)" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
-                            下半年 (Sem 2)
-                        </button>
-                    </div>
-
-                    <div class="flex items-center gap-2 border-l border-slate-200 pl-2.5">
-                        <div class="relative inline-block text-left">
-                            <button onclick="toggleExportMenu()" class="px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors flex items-center gap-1.5">
-                                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                                <span>导出备份</span>
-                                <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                            </button>
-                            <div id="export-dropdown-menu" class="hidden absolute right-0 mt-1.5 w-36 bg-white border border-slate-200 rounded-xl shadow-lg z-40 py-1 text-xs">
-                                <button onclick="exportJSON(); hideExportMenu();" class="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2">
-                                    <span class="w-2 h-2 rounded-full bg-teal-500"></span>
-                                    <span>导出 JSON</span>
-                                </button>
-                                <button onclick="exportCSV(); hideExportMenu();" class="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2">
-                                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                                    <span>导出 CSV</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <button onclick="triggerImportJSON()" class="px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                            导入 JSON
-                        </button>
-
-                        <div class="relative inline-flex rounded-xl shadow-sm">
-                            <button onclick="addNewSubject()" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-l-xl transition-colors flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                                <span>新增学科</span>
-                            </button>
-                            <button onclick="toggleAddSubjectDropdown()" class="px-2 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold rounded-r-xl border-l border-teal-500 transition-colors">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                            </button>
-                            <div id="add-subject-dropdown-menu" class="hidden absolute right-0 top-full mt-1.5 w-48 bg-white border border-slate-200 rounded-xl shadow-lg z-40 py-1 text-xs">
-                                <button onclick="openImportSubjectsModal(); hideAddSubjectDropdown();" class="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2">
-                                    <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20"></path></svg>
-                                    <span>从已有学期导入学科...</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Grade Table -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-md shadow-slate-200/70 overflow-hidden">
-                <div class="overflow-x-auto custom-scrollbar">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-        <th class="py-3.5 px-4 min-w-[160px] lg:w-1/4">学科名称</th>
-        <th class="py-3.5 px-3 w-20 lg:w-28 text-center">学点</th>
-        <th class="py-3.5 px-3 w-24 lg:w-32 text-center">课业</th>
-        <th class="py-3.5 px-3 w-28 lg:w-36 text-center">学习评估</th>
-        <th class="py-3.5 px-3 w-24 lg:w-32 text-center">期末考</th>
-        <th class="py-3.5 px-3 w-28 lg:w-36 text-center bg-slate-100/70">得分 (加权)</th>
-        <th class="py-3.5 px-3 w-28 lg:w-40 text-center bg-teal-50/50">积分 (得分×学点)</th>
-        <th class="py-3.5 px-3 w-28 lg:w-36 text-center">操作</th>
-    </tr>
-</thead>
-                        <tbody id="grade-table-body" class="divide-y divide-slate-100 text-sm">
-                        </tbody>
-                        <tfoot class="bg-slate-50 border-t-2 border-slate-200 text-slate-700 font-medium">
-                            <tr>
-                                <td class="py-4 px-4 font-bold text-slate-800">学期汇总统计</td>
-                                <td class="py-4 px-3 font-bold text-teal-700 text-center" id="foot-total-credits">0</td>
-                                <td colspan="3" class="py-4 px-3 text-xs text-slate-400 italic">
-                                    公式：学期总平均 = 积分总和 / 学点总和
-                                </td>
-                                <td class="py-4 px-3 font-semibold bg-slate-100/70 text-center" id="foot-avg-score">-</td>
-                                <td class="py-4 px-3 font-bold text-teal-700 bg-teal-50/50 text-center" id="foot-total-points">0.00</td>
-                                <td class="py-4 px-3 text-right pr-4">
-                                    <div class="text-xs text-slate-500">当前学期总平均</div>
-                                    <div class="text-lg font-extrabold text-teal-600" id="foot-sem-avg">0.00</div>
-                                </td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-
-                <div id="table-empty-state" class="hidden py-12 text-center">
-                    <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    <p class="text-slate-500 text-sm" id="empty-state-msg">当前年级及学期尚未添加任何学科</p>
-                    <div class="mt-3 flex items-center justify-center gap-2">
-                        <button id="empty-add-btn" onclick="addNewSubject()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-teal-600 text-white hover:bg-teal-700 text-xs font-semibold rounded-xl shadow-sm transition-colors">
-                            + 立即添加学科
-                        </button>
-                        <button onclick="openImportSubjectsModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold rounded-xl transition-colors">
-                            从已有学期导入...
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- PAGE 2: ANALYTICS & CHARTS VIEW -->
-        <section id="page-analytics" class="hidden space-y-6">
-            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-md shadow-slate-200/70 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div class="flex items-center gap-2">
-                    <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
-                    <span class="font-bold text-slate-800 text-sm">图表筛选维度</span>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-                    <div class="flex items-center gap-2 flex-1 sm:flex-none">
-                        <label for="chart-filter-grade" class="text-xs font-semibold text-slate-500 whitespace-nowrap">年级：</label>
-                        <select id="chart-filter-grade" onchange="updateAnalyticsView()" class="w-full sm:w-auto px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
-                        </select>
-                    </div>
-
-                    <div class="flex items-center gap-2 flex-1 sm:flex-none">
-                        <label for="chart-filter-sem" class="text-xs font-semibold text-slate-500 whitespace-nowrap">学期：</label>
-                        <select id="chart-filter-sem" onchange="updateAnalyticsView()" class="w-full sm:w-auto px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
-                            <option value="1">上半年 (Sem 1)</option>
-                            <option value="2">下半年 (Sem 2)</option>
-                            <option value="all" selected>全年对比 (Sem 1 vs Sem 2)</option>
-                        </select>
-                    </div>
-
-                    <div class="flex items-center gap-2 flex-1 sm:flex-none">
-                        <label for="chart-filter-sub" class="text-xs font-semibold text-slate-500 whitespace-nowrap">学科：</label>
-                        <select id="chart-filter-sub" onchange="updateAnalyticsView()" class="w-full sm:w-auto px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
-                            <option value="all" selected>全部学科</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white border border-slate-200/80 shadow-md shadow-slate-200/70 rounded-2xl p-4 flex items-center justify-between">
-                    <div>
-                        <span class="text-xs text-emerald-600 font-semibold uppercase tracking-wider">最高得分学科</span>
-                        <div id="stat-highest-name" class="font-bold text-slate-800 text-base mt-0.5">-</div>
-                    </div>
-                    <span id="stat-highest-score" class="text-2xl font-black text-emerald-600">0</span>
-                </div>
-
-                <div class="bg-white border border-slate-200/80 shadow-md shadow-slate-200/70 rounded-2xl p-4 flex items-center justify-between">
-                    <div>
-                        <span class="text-xs text-amber-600 font-semibold uppercase tracking-wider">最低得分学科</span>
-                        <div id="stat-lowest-name" class="font-bold text-slate-800 text-base mt-0.5">-</div>
-                    </div>
-                    <span id="stat-lowest-score" class="text-2xl font-black text-amber-600">0</span>
-                </div>
-
-                <div class="bg-white border border-slate-200/80 shadow-md shadow-slate-200/70 rounded-2xl p-4 flex items-center justify-between">
-                    <div>
-                        <span class="text-xs text-teal-600 font-semibold uppercase tracking-wider">筛选范围内平均分</span>
-                        <div id="stat-filtered-count" class="text-xs text-slate-400 mt-0.5">共 0 门学科</div>
-                    </div>
-                    <span id="stat-filtered-avg" class="text-2xl font-black text-teal-600">0.00</span>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md shadow-slate-200/70 flex flex-col">
-                    <div class="flex justify-between items-center mb-4">
-                        <div>
-                            <h3 class="font-bold text-slate-800 text-base">学科得分与学期基准线对比图</h3>
-                            <p class="text-xs text-slate-400">红虚线为对应学期的总平均分基准线</p>
-                        </div>
-                        <span class="text-xs bg-teal-50 text-teal-700 border border-teal-200/80 px-2.5 py-1 rounded-full font-semibold" id="bar-chart-subtitle">视角图</span>
-                    </div>
-                    <div class="relative flex-1 min-h-[320px] lg:min-h-[400px] w-full">
-    <canvas id="mainBarChart"></canvas>
-</div>
-                </div>
-
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md shadow-slate-200/70 flex flex-col">
-                    <div class="mb-4">
-                        <h3 class="font-bold text-slate-800 text-base">成绩分布区间占比</h3>
-                        <p class="text-xs text-slate-400">根据学科最终加权得分划分</p>
-                    </div>
-                    <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
-                        <canvas id="distributionPieChart"></canvas>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-xs text-slate-500">
-                        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 优秀 (≥80)</div>
-                        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> 中等 (60-79)</div>
-                        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> 不及格 (&lt;60)</div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- JavaScript App Logic -->
-    <script>
-        let DEFAULT_WEIGHTS = { cw: 30, ass: 30, exam: 40 };
-
-        let state = {
-            activePage: 'table', 
-            activeGrade: '',
-            activeSemester: 1,  
-            gradesList: [], 
-            subjects: []
-        };
-
-        let mainBarChartInstance = null;
-        let distributionPieChartInstance = null;
-
-        function isDashVal(val) {
-            if (val === null || val === undefined) return true;
-            const str = String(val).trim();
-            return str === '-' || str === '';
-        }
-
-        function getScoreColorConfig(score) {
-            if (score === null || score === undefined || score === '-') {
-                return { text: 'text-slate-500', textDark: 'text-slate-600', bg: 'bg-slate-100', border: 'border-slate-200', hex: '#94a3b8', label: '无成绩' };
-            }
-            const val = Number(score) || 0;
-            if (val >= 80) {
-                return { text: 'text-emerald-700', textDark: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200', hex: '#10b981', label: '优秀' };
-            } else if (val >= 60) {
-                return { text: 'text-blue-700', textDark: 'text-blue-700', bg: 'bg-blue-50', border: 'border-blue-200', hex: '#3b82f6', label: '中等' };
-            } else {
-                return { text: 'text-rose-700', textDark: 'text-rose-700', bg: 'bg-rose-50', border: 'border-rose-200', hex: '#f43f5e', label: '不及格' };
-            }
-        }
-
-        function calculateSubjectScore(subject) {
-            if (subject.isWeighted === false) {
-                if (!isDashVal(subject.finalScore)) {
-                    return Math.round(Number(subject.finalScore));
-                }
-                let scores = [];
-                if (!isDashVal(subject.coursework)) scores.push(Number(subject.coursework));
-                if (!isDashVal(subject.assessment)) scores.push(Number(subject.assessment));
-                if (!isDashVal(subject.exam)) scores.push(Number(subject.exam));
-                if (scores.length === 0) return null;
-                return Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
-            }
-
-            const w = subject.weights || DEFAULT_WEIGHTS;
-            let totalWeightedScore = 0;
-            let activeWeightSum = 0;
-
-            if (!isDashVal(subject.coursework)) {
-                totalWeightedScore += Number(subject.coursework) * (w.cw / 100);
-                activeWeightSum += w.cw;
-            }
-            if (!isDashVal(subject.assessment)) {
-                totalWeightedScore += Number(subject.assessment) * (w.ass / 100);
-                activeWeightSum += w.ass;
-            }
-            if (!isDashVal(subject.exam)) {
-                totalWeightedScore += Number(subject.exam) * (w.exam / 100);
-                activeWeightSum += w.exam;
-            }
-
-            if (activeWeightSum === 0) return null;
-            const normalizedScore = (totalWeightedScore / activeWeightSum) * 100;
-            return Math.round(normalizedScore);
-        }
-
-        function calculateSubjectPoints(subject) {
-            const score = calculateSubjectScore(subject);
-            if (score === null) return 0;
-            const credits = Number(subject.credits) || 0;
-            return Math.round(score * credits * 100) / 100;
-        }
-
-        function getSemesterStats(grade, semesterId) {
-            if (!grade) return { subjects: [], totalCredits: 0, totalPoints: 0, avg: 0 };
-            const semSubjects = state.subjects.filter(s => s.grade === grade && s.semester === semesterId);
-            let totalCredits = 0;
-            let totalPoints = 0;
-
-            semSubjects.forEach(s => {
-                const sc = calculateSubjectScore(s);
-                if (sc !== null) {
-                    totalCredits += Number(s.credits) || 0;
-                    totalPoints += calculateSubjectPoints(s);
-                }
-            });
-
-            const semAvg = totalCredits > 0 ? (totalPoints / totalCredits) : 0;
-            return {
-                subjects: semSubjects,
-                totalCredits: Math.round(totalCredits * 100) / 100,
-                totalPoints: Math.round(totalPoints * 100) / 100,
-                avg: Math.round(semAvg * 100) / 100
-            };
-        }
-
-        function getYearlyAverage(grade) {
-            if (!grade) return 0;
-            const sem1Stats = getSemesterStats(grade, 1);
-            const sem2Stats = getSemesterStats(grade, 2);
-            const yearlyAvg = (sem1Stats.avg + sem2Stats.avg) / 2;
-            return Math.round(yearlyAvg * 100) / 100;
-        }
-
-        function loadState() {
-            const savedSubjects = localStorage.getItem('grade_tracker_subjects_v3');
-            const savedGrades = localStorage.getItem('grade_tracker_grades_v3');
-            const savedWeights = localStorage.getItem('grade_tracker_global_weights');
-            
-            if (savedWeights) {
-                try { DEFAULT_WEIGHTS = JSON.parse(savedWeights); } catch (e) {}
-            }
-
-            if (savedSubjects) {
-                try { state.subjects = JSON.parse(savedSubjects); } catch (e) { state.subjects = []; }
-            }
-
-            if (savedGrades) {
-                try { state.gradesList = JSON.parse(savedGrades); } catch (e) { state.gradesList = []; }
-            }
-
-            populateGradeDropdown();
-        }
-
-        function clearAllDataPrompt() {
-            showConfirmModal("清空全部数据", "确定要清空所有年级及学科数据吗？此操作无法撤销。", () => {
-                state.subjects = [];
-                state.gradesList = [];
-                state.activeGrade = '';
-                saveState();
-                populateGradeDropdown();
-                renderTable();
-                showToast("已清空所有数据", "info");
-            });
-        }
-
-        function toggleExportMenu() {
-            const menu = document.getElementById('export-dropdown-menu');
-            menu.classList.toggle('hidden');
-        }
-
-        function hideExportMenu() {
-            document.getElementById('export-dropdown-menu').classList.add('hidden');
-        }
-
-        function toggleAddSubjectDropdown() {
-            const menu = document.getElementById('add-subject-dropdown-menu');
-            menu.classList.toggle('hidden');
-        }
-
-        function hideAddSubjectDropdown() {
-            document.getElementById('add-subject-dropdown-menu').classList.add('hidden');
-        }
-
-        document.addEventListener('click', (e) => {
-            const exportMenu = document.getElementById('export-dropdown-menu');
-            const exportBtn = e.target.closest('button[onclick="toggleExportMenu()"]');
-            if (!exportBtn && exportMenu && !exportMenu.classList.contains('hidden')) {
-                exportMenu.classList.add('hidden');
-            }
-
-            const addMenu = document.getElementById('add-subject-dropdown-menu');
-            const addBtn = e.target.closest('button[onclick="toggleAddSubjectDropdown()"]');
-            if (!addBtn && addMenu && !addMenu.classList.contains('hidden')) {
-                addMenu.classList.add('hidden');
-            }
-        });
-
-        function exportJSON() {
-            const backupObj = {
-                version: "3.7",
-                exportTime: new Date().toLocaleString(),
-                globalWeights: DEFAULT_WEIGHTS,
-                gradesList: state.gradesList,
-                subjects: state.subjects
-            };
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupObj, null, 2));
-            const downloadAnchor = document.createElement('a');
-            downloadAnchor.setAttribute("href", dataStr);
-            downloadAnchor.setAttribute("download", `学业成绩备份_${new Date().toISOString().slice(0, 10)}.json`);
-            document.body.appendChild(downloadAnchor);
-            downloadAnchor.click();
-            downloadAnchor.remove();
-            showToast("JSON 数据备份导出成功！", "success");
-        }
-
-        function triggerImportJSON() {
-            document.getElementById('import-json-file').click();
-        }
-
-        function importJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    let importedSubjects = [];
-                    let importedGrades = [];
-
-                    if (Array.isArray(parsed)) {
-                        importedSubjects = parsed;
-                    } else if (parsed && Array.isArray(parsed.subjects)) {
-                        importedSubjects = parsed.subjects;
-                        if (Array.isArray(parsed.gradesList)) importedGrades = parsed.gradesList;
-                        if (parsed.globalWeights) DEFAULT_WEIGHTS = parsed.globalWeights;
-                    } else {
-                        throw new Error("文件格式无法识别");
-                    }
-
-                    state.subjects = importedSubjects;
-                    if (importedGrades.length > 0) {
-                        state.gradesList = Array.from(new Set(importedGrades));
-                    } else {
-                        const extracted = Array.from(new Set(state.subjects.map(s => s.grade))).filter(Boolean);
-                        state.gradesList = extracted;
-                    }
-
-                    state.activeGrade = state.gradesList[0] || '';
-
-                    saveState();
-                    populateGradeDropdown();
-                    renderTable();
-                    showToast("JSON 数据恢复成功！", "success");
-                } catch (err) {
-                    showToast("导入失败：无效的 JSON 格式文件", "warning");
-                }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
-
-        function exportCSV() {
-            if (state.subjects.length === 0) {
-                showToast("当前暂无数据可供导出", "warning");
-                return;
-            }
-
-            let csvContent = "\uFEFF"; 
-            csvContent += "年级,学期,学科名称,学点,课业成绩,学习评估成绩,期末考成绩,加权得分(取整),学科积分\n";
-
-            state.subjects.forEach(s => {
-                const score = calculateSubjectScore(s);
-                const points = calculateSubjectPoints(s);
-                const semName = s.semester === 1 ? "第一学期" : "第二学期";
-                const displayScore = score !== null ? score : "-";
-                const row = [
-                    `"${s.grade}"`,
-                    `"${semName}"`,
-                    `"${s.name.replace(/"/g, '""')}"`,
-                    s.credits,
-                    `"${s.coursework}"`,
-                    `"${s.assessment}"`,
-                    `"${s.exam}"`,
-                    displayScore,
-                    points.toFixed(2)
-                ].join(",");
-                csvContent += row + "\n";
-            });
-
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.setAttribute("href", url);
-            link.setAttribute("download", `学业成绩汇总表_${new Date().toISOString().slice(0, 10)}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            showToast("CSV 表格导出成功", "success");
-        }
-
-        function populateGradeDropdown() {
-            const select = document.getElementById('grade-select');
-            const chartSelect = document.getElementById('chart-filter-grade');
-            const deleteBtn = document.getElementById('delete-grade-btn');
-            
-            select.innerHTML = '';
-            chartSelect.innerHTML = '<option value="all">全部年级</option>';
-
-            if (state.gradesList.length === 0) {
-                const opt = document.createElement('option');
-                opt.value = "";
-                opt.innerText = "暂无年级 (请新建)";
-                select.appendChild(opt);
-                state.activeGrade = "";
-                if (deleteBtn) deleteBtn.classList.add('hidden');
-            } else {
-                if (deleteBtn) deleteBtn.classList.remove('hidden');
-                state.gradesList.forEach(g => {
-                    const opt1 = document.createElement('option');
-                    opt1.value = g;
-                    opt1.innerText = g;
-                    select.appendChild(opt1);
-
-                    const opt2 = document.createElement('option');
-                    opt2.value = g;
-                    opt2.innerText = g;
-                    chartSelect.appendChild(opt2);
-                });
-
-                if (!state.gradesList.includes(state.activeGrade)) {
-                    state.activeGrade = state.gradesList[0];
-                }
-                select.value = state.activeGrade;
-            }
-        }
-
-        function switchGrade(grade) {
-            state.activeGrade = grade;
-            renderTable();
-        }
-
-        function addNewGradePrompt() {
-            const newGradeName = prompt("请输入要新建的年级名称（如：初一、初二）：");
-            if (newGradeName && newGradeName.trim() !== "") {
-                const trimmed = newGradeName.trim();
-                if (!state.gradesList.includes(trimmed)) {
-                    state.gradesList.push(trimmed);
-                    state.activeGrade = trimmed;
-                    saveState();
-                    populateGradeDropdown();
-                    renderTable();
-                    showToast(`已成功添加年级【${trimmed}】`, "success");
-                } else {
-                    state.activeGrade = trimmed;
-                    populateGradeDropdown();
-                    renderTable();
-                }
-            }
-        }
-
-        function deleteCurrentGradePrompt() {
-            if (!state.activeGrade) return;
-            showConfirmModal("删除当前年级", `确定要删除“${state.activeGrade}”及其名下的所有学科成绩吗？`, () => {
-                const deletedGrade = state.activeGrade;
-                state.subjects = state.subjects.filter(s => s.grade !== deletedGrade);
-                state.gradesList = state.gradesList.filter(g => g !== deletedGrade);
-                state.activeGrade = state.gradesList[0] || '';
-                saveState();
-                populateGradeDropdown();
-                renderTable();
-                showToast(`已删除年级【${deletedGrade}】`, "info");
-            });
-        }
-
-        function switchPage(page) {
-            state.activePage = page;
-            const tablePage = document.getElementById('page-table');
-            const analyticsPage = document.getElementById('page-analytics');
-            const btnTable = document.getElementById('nav-btn-table');
-            const btnAnalytics = document.getElementById('nav-btn-analytics');
-
-            if (page === 'table') {
-                tablePage.classList.remove('hidden');
-                analyticsPage.classList.add('hidden');
-                btnTable.className = "flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all duration-150 bg-white text-teal-700 shadow-sm whitespace-nowrap";
-                btnAnalytics.className = "flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all duration-150 bg-white/15 hover:bg-white/25 text-white border border-white/25 whitespace-nowrap";
-            } else {
-                tablePage.classList.add('hidden');
-                analyticsPage.classList.remove('hidden');
-                btnAnalytics.className = "flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all duration-150 bg-white text-teal-700 shadow-sm whitespace-nowrap";
-                btnTable.className = "flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all duration-150 bg-white/15 hover:bg-white/25 text-white border border-white/25 whitespace-nowrap";
-                
-                document.getElementById('chart-filter-grade').value = state.activeGrade || 'all';
-                populateSubjectFilterDropdown();
-                updateAnalyticsView();
-            }
-        }
-
-        function switchSemester(semId) {
-            state.activeSemester = semId;
-            const tab1 = document.getElementById('sem-tab-1');
-            const tab2 = document.getElementById('sem-tab-2');
-
-            if (semId === 1) {
-                tab1.className = "px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-teal-700 shadow-sm";
-                tab2.className = "px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900";
-            } else {
-                tab2.className = "px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-teal-700 shadow-sm";
-                tab1.className = "px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900";
-            }
-            renderTable();
-        }
-
-        function updateGlobalCards() {
-            const sem1 = getSemesterStats(state.activeGrade, 1);
-            const sem2 = getSemesterStats(state.activeGrade, 2);
-            const yearly = getYearlyAverage(state.activeGrade);
-
-            document.getElementById('card-grade-title').innerText = state.activeGrade ? `${state.activeGrade} · 学年总平均` : '未选择年级 · 学年总平均';
-            document.getElementById('card-yearly-avg').innerText = yearly.toFixed(2);
-            document.getElementById('card-sem1-avg').innerText = sem1.avg.toFixed(2);
-            document.getElementById('card-sem1-credits').innerText = `累计有效学点：${sem1.totalCredits} 学点`;
-            
-            document.getElementById('card-sem2-avg').innerText = sem2.avg.toFixed(2);
-            document.getElementById('card-sem2-credits').innerText = `累计有效学点：${sem2.totalCredits} 学点`;
-
-            const currentGradeSubjects = state.subjects.filter(s => s.grade === state.activeGrade);
-            const totalPointsSum = currentGradeSubjects.reduce((acc, curr) => acc + calculateSubjectPoints(curr), 0);
-
-            document.getElementById('card-total-subjects').innerHTML = `${currentGradeSubjects.length} <span class="text-sm font-normal text-slate-400">门</span>`;
-            document.getElementById('card-total-points').innerText = `年度学科总积分：${totalPointsSum.toFixed(1)}`;
-        }
-
-        function toggleStarSubject(id) {
-            const subject = state.subjects.find(s => s.id === id);
-            if (subject) {
-                subject.starred = !subject.starred;
-                saveState();
-                renderTable();
-                showToast(subject.starred ? `已标星学科【${subject.name}】` : `已取消标星【${subject.name}】`, "info");
-            }
-        }
-
-        function renderTable() {
-            const tbody = document.getElementById('grade-table-body');
-            tbody.innerHTML = '';
-
-            const emptyState = document.getElementById('table-empty-state');
-            const emptyMsg = document.getElementById('empty-state-msg');
-            const emptyBtn = document.getElementById('empty-add-btn');
-
-            if (!state.activeGrade) {
-                emptyState.classList.remove('hidden');
-                emptyMsg.innerText = "目前尚未创建任何年级，请点击上方“添加年级”按钮开始";
-                emptyBtn.onclick = addNewGradePrompt;
-                emptyBtn.innerText = "+ 添加第一个年级";
-            } else {
-                emptyBtn.onclick = addNewSubject;
-                emptyBtn.innerText = "+ 立即添加学科";
-                
-                const currentSubjects = state.subjects.filter(s => s.grade === state.activeGrade && s.semester === state.activeSemester);
-
-                if (currentSubjects.length === 0) {
-                    emptyState.classList.remove('hidden');
-                    emptyMsg.innerText = `【${state.activeGrade}】Sem ${state.activeSemester} 尚未添加任何学科`;
-                } else {
-                    emptyState.classList.add('hidden');
-                }
-
-                currentSubjects.forEach(subject => {
-                    const score = calculateSubjectScore(subject);
-                    const points = calculateSubjectPoints(subject);
-                    const scoreCfg = getScoreColorConfig(score);
-
-                    const tr = document.createElement('tr');
-                    tr.className = subject.starred 
-                        ? "bg-sky-50/80 hover:bg-sky-100/70 transition-colors border-l-4 border-sky-500" 
-                        : "hover:bg-slate-50/80 transition-colors border-l-4 border-transparent";
-                    
-                    tr.innerHTML = `
-                        <td class="py-3 px-4 font-semibold text-slate-800">
-                            ${escapeHtml(subject.name)}
-                        </td>
-                        <td class="py-3 px-3 text-center text-slate-600">
-                            ${subject.credits}
-                        </td>
-                        <td class="py-3 px-3 text-center font-medium ${isDashVal(subject.coursework) ? 'text-slate-400' : ''}">
-                            ${isDashVal(subject.coursework) ? '-' : subject.coursework}
-                        </td>
-                        <td class="py-3 px-3 text-center font-medium ${isDashVal(subject.assessment) ? 'text-slate-400' : ''}">
-                            ${isDashVal(subject.assessment) ? '-' : subject.assessment}
-                        </td>
-                        <td class="py-3 px-3 text-center font-medium ${isDashVal(subject.exam) ? 'text-slate-400' : ''}">
-                            ${isDashVal(subject.exam) ? '-' : subject.exam}
-                        </td>
-                        <td class="py-3 px-3 text-center">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${scoreCfg.bg} ${scoreCfg.text} border ${scoreCfg.border}">
-                                <span>${score !== null ? score : '-'}</span>
-                                <span class="text-[10px] opacity-75">(${scoreCfg.label})</span>
-                            </span>
-                        </td>
-                        <td class="py-3 px-3 font-bold text-teal-700 text-center">
-                            ${points.toFixed(2)}
-                        </td>
-                        <td class="py-3 px-3 text-center">
-                            <div class="flex items-center justify-center gap-1">
-                                <button onclick="toggleStarSubject('${subject.id}')" class="p-1.5 ${subject.starred ? 'text-amber-400 hover:text-amber-500' : 'text-slate-300 hover:text-amber-400'} rounded-lg transition-colors" title="${subject.starred ? '取消标星' : '标星关注此科目'}">
-                                    <svg class="w-4 h-4" fill="${subject.starred ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
-                                </button>
-                                <button onclick="openSubjectModal('${subject.id}')" class="p-1.5 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-colors" title="修改学科信息与权重">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
-                                </button>
-                                <button onclick="deleteSubject('${subject.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="删除学科">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                </button>
-                            </div>
-                        </td>
-                    `;
-                    tbody.appendChild(tr);
-                });
-            }
-
-            const stats = getSemesterStats(state.activeGrade, state.activeSemester);
-            document.getElementById('foot-total-credits').innerText = stats.totalCredits;
-            document.getElementById('foot-total-points').innerText = stats.totalPoints.toFixed(2);
-            document.getElementById('foot-sem-avg').innerText = stats.avg.toFixed(2);
-
-            const currentSubjectsList = state.subjects.filter(s => s.grade === state.activeGrade && s.semester === state.activeSemester);
-            const validScoresList = currentSubjectsList.map(s => calculateSubjectScore(s)).filter(sc => sc !== null);
-            const totalScoreSum = validScoresList.reduce((acc, curr) => acc + curr, 0);
-            const avgSubjectScore = validScoresList.length > 0 ? (totalScoreSum / validScoresList.length) : 0;
-            document.getElementById('foot-avg-score').innerText = `${avgSubjectScore.toFixed(1)} 分(均)`;
-
-            updateGlobalCards();
-        }
-
-        function addNewSubject() {
-            if (!state.activeGrade) {
-                showToast("请先创建或选择一个年级", "warning");
-                return;
-            }
-            const newId = 'sub_' + Date.now();
-            const count = state.subjects.filter(s => s.grade === state.activeGrade && s.semester === state.activeSemester).length + 1;
-            const newSubject = {
-                id: newId,
-                grade: state.activeGrade,
-                semester: state.activeSemester,
-                name: `新学科 ${count}`,
-                credits: 3,
-                finalScore: '-',
-                coursework: 80,
-                assessment: 80,
-                exam: 80,
-                starred: false,
-                isWeighted: true,
-                weights: { ...DEFAULT_WEIGHTS }
-            };
-            state.subjects.push(newSubject);
-            saveState();
-            renderTable();
-            openSubjectModal(newId);
-        }
-
-        function openImportSubjectsModal() {
-            if (!state.activeGrade) {
-                showToast("请先创建或选择一个年级", "warning");
-                return;
-            }
-
-            const sourceSelect = document.getElementById('import-source-select');
-            sourceSelect.innerHTML = '';
-
-            let availableSources = [];
-            state.gradesList.forEach(g => {
-                [1, 2].forEach(sem => {
-                    if (!(g === state.activeGrade && sem === state.activeSemester)) {
-                        const count = state.subjects.filter(s => s.grade === g && s.semester === sem).length;
-                        if (count > 0) {
-                            availableSources.push({ grade: g, semester: sem, count: count });
-                        }
-                    }
-                });
-            });
-
-            if (availableSources.length === 0) {
-                showToast("没有找到可供导入的源学期（其他学期暂未添加学科）", "warning");
-                return;
-            }
-
-            availableSources.forEach(src => {
-                const opt = document.createElement('option');
-                opt.value = `${src.grade}_${src.semester}`;
-                opt.innerText = `${src.grade} - Sem ${src.semester} (共 ${src.count} 门学科)`;
-                sourceSelect.appendChild(opt);
-            });
-
-            renderImportSubjectsList();
-            document.getElementById('import-subjects-modal').classList.remove('hidden');
-        }
-
-        function closeImportSubjectsModal() {
-            document.getElementById('import-subjects-modal').classList.add('hidden');
-        }
-
-        function renderImportSubjectsList() {
-            const sourceVal = document.getElementById('import-source-select').value;
-            const container = document.getElementById('import-subjects-list');
-            container.innerHTML = '';
-
-            if (!sourceVal) return;
-
-            const [srcGrade, srcSemStr] = sourceVal.split('_');
-            const srcSem = parseInt(srcSemStr);
-
-            const sourceSubjects = state.subjects.filter(s => s.grade === srcGrade && s.semester === srcSem);
-
-            if (sourceSubjects.length === 0) {
-                container.innerHTML = '<span class="text-xs text-slate-400">该学期暂无任何学科</span>';
-                return;
-            }
-
-            sourceSubjects.forEach(sub => {
-                const item = document.createElement('div');
-                item.className = 'flex items-center justify-between p-2 bg-white rounded-lg border border-slate-200/80 text-xs';
-                item.innerHTML = `
-                    <label class="flex items-center gap-2 cursor-pointer w-full">
-                        <input type="checkbox" name="import-sub-item" value="${sub.id}" checked class="w-3.5 h-3.5 text-teal-600 rounded border-slate-300">
-                        <span class="font-bold text-slate-800">${escapeHtml(sub.name)}</span>
-                        <span class="text-slate-400 text-[11px]">(${sub.credits} 学点)</span>
-                    </label>
-                `;
-                container.appendChild(item);
-            });
-        }
-
-        function toggleSelectAllImportSubjects() {
-            const checkboxes = document.querySelectorAll('input[name="import-sub-item"]');
-            if (checkboxes.length === 0) return;
-            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
-            checkboxes.forEach(cb => cb.checked = !allChecked);
-        }
-
-        function deleteSubject(id) {
-            const sub = state.subjects.find(s => s.id === id);
-            showConfirmModal("删除学科", `确定要删除“${sub ? sub.name : '该学科'}”吗？`, () => {
-                state.subjects = state.subjects.filter(s => s.id !== id);
-                saveState();
-                renderTable();
-                showToast("学科已删除", "info");
-            });
-        }
-
-        function toggleWeightCollapse() {
-            const content = document.getElementById('weight-collapse-content');
-            const arrow = document.getElementById('weight-arrow-icon');
-            content.classList.toggle('hidden');
-            arrow.classList.toggle('rotate-180');
-        }
-
-        function openSettingsModal() {
-            document.getElementById('global-w-cw').value = DEFAULT_WEIGHTS.cw;
-            document.getElementById('global-w-ass').value = DEFAULT_WEIGHTS.ass;
-            document.getElementById('global-w-exam').value = DEFAULT_WEIGHTS.exam;
-
-            document.getElementById('weight-collapse-content').classList.add('hidden');
-            document.getElementById('weight-arrow-icon').classList.remove('rotate-180');
-
-            validateGlobalWeightSum();
-            document.getElementById('settings-modal').classList.remove('hidden');
-        }
-
-        function closeSettingsModal() {
-            document.getElementById('settings-modal').classList.add('hidden');
-        }
-
-        function validateGlobalWeightSum() {
-            const cw = Number(document.getElementById('global-w-cw').value) || 0;
-            const ass = Number(document.getElementById('global-w-ass').value) || 0;
-            const exam = Number(document.getElementById('global-w-exam').value) || 0;
-            const sum = cw + ass + exam;
-
-            const previewBadge = document.getElementById('weight-preview-badge');
-            const sumValSpan = document.getElementById('global-weight-sum-val');
-            const sumBar = document.getElementById('global-weight-sum-bar');
-            
-            previewBadge.innerText = `${cw} / ${ass} / ${exam}`;
-            sumValSpan.innerText = `${sum}%`;
-
-            if (sum === 100) {
-                sumBar.className = "p-2 rounded-lg text-xs flex justify-between items-center bg-emerald-50 text-emerald-800 border border-emerald-200";
-            } else {
-                sumBar.className = "p-2 rounded-lg text-xs flex justify-between items-center bg-amber-50 text-amber-800 border border-amber-200";
-            }
-            return sum === 100;
-        }
-
-        function toggleWeightedStateInModal() {
-            const isWeighted = document.getElementById('edit-is-weighted').checked;
-            const finalScoreInput = document.getElementById('edit-final-score');
-            const wInputs = ['edit-w-cw', 'edit-w-ass', 'edit-w-exam'];
-            
-            finalScoreInput.disabled = isWeighted;
-            if (isWeighted) {
-                finalScoreInput.classList.add('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
-                finalScoreInput.classList.remove('bg-slate-50');
-                finalScoreInput.placeholder = "已开启权重占比，系统将自动计算";
-            } else {
-                finalScoreInput.classList.remove('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
-                finalScoreInput.classList.add('bg-slate-50');
-                finalScoreInput.placeholder = "0-100 或 -";
-            }
-
-            wInputs.forEach(id => {
-                const input = document.getElementById(id);
-                input.disabled = !isWeighted;
-                if (!isWeighted) {
-                    input.classList.add('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
-                    input.classList.remove('bg-slate-50');
-                } else {
-                    input.classList.remove('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
-                    input.classList.add('bg-slate-50');
-                }
-            });
-
-            const sumBar = document.getElementById('weight-sum-bar');
-            if (!isWeighted) {
-                sumBar.classList.add('opacity-40', 'pointer-events-none');
-            } else {
-                sumBar.classList.remove('opacity-40', 'pointer-events-none');
-                validateWeightSumModal();
-            }
-        }
-
-        function openSubjectModal(subjectId) {
-            const subject = state.subjects.find(s => s.id === subjectId);
-            if (!subject) return;
-
-            document.getElementById('edit-subject-id').value = subjectId;
-            document.getElementById('edit-name').value = subject.name;
-            document.getElementById('edit-credits').value = subject.credits;
-            
-            const isWeighted = subject.isWeighted !== undefined ? subject.isWeighted : true;
-            document.getElementById('edit-is-weighted').checked = isWeighted;
-
-            document.getElementById('edit-final-score').value = isDashVal(subject.finalScore) ? '-' : subject.finalScore;
-            document.getElementById('edit-cw').value = isDashVal(subject.coursework) ? '-' : subject.coursework;
-            document.getElementById('edit-ass').value = isDashVal(subject.assessment) ? '-' : subject.assessment;
-            document.getElementById('edit-exam').value = isDashVal(subject.exam) ? '-' : subject.exam;
-
-            const w = subject.weights || DEFAULT_WEIGHTS;
-            document.getElementById('edit-w-cw').value = w.cw;
-            document.getElementById('edit-w-ass').value = w.ass;
-            document.getElementById('edit-w-exam').value = w.exam;
-
-            toggleWeightedStateInModal();
-            document.getElementById('subject-modal').classList.remove('hidden');
-        }
-
-        function closeSubjectModal() {
-            document.getElementById('subject-modal').classList.add('hidden');
-        }
-
-        function validateWeightSumModal() {
-            const cw = Number(document.getElementById('edit-w-cw').value) || 0;
-            const ass = Number(document.getElementById('edit-w-ass').value) || 0;
-            const exam = Number(document.getElementById('edit-w-exam').value) || 0;
-            const sum = cw + ass + exam;
-
-            const sumValSpan = document.getElementById('weight-sum-val');
-            const sumBar = document.getElementById('weight-sum-bar');
-            sumValSpan.innerText = `${sum}%`;
-
-            if (sum === 100) {
-                sumBar.className = "mt-2 p-2 rounded-xl text-xs flex justify-between items-center bg-emerald-50 text-emerald-800 border border-emerald-200";
-            } else {
-                sumBar.className = "mt-2 p-2 rounded-xl text-xs flex justify-between items-center bg-amber-50 text-amber-800 border border-amber-200";
-            }
-            return sum === 100;
-        }
-
-        function resetDefaultWeightInModal() {
-            document.getElementById('edit-w-cw').value = DEFAULT_WEIGHTS.cw;
-            document.getElementById('edit-w-ass').value = DEFAULT_WEIGHTS.ass;
-            document.getElementById('edit-w-exam').value = DEFAULT_WEIGHTS.exam;
-            validateWeightSumModal();
-        }
-
-        function parseScoreInput(val) {
-            const str = String(val).trim();
-            if (str === '-' || str === '') return '-';
-            const num = parseFloat(str);
-            if (isNaN(num) || num < 0 || num > 100) return null;
-            return num;
-        }
-
-        function populateSubjectFilterDropdown() {
-            const select = document.getElementById('chart-filter-sub');
-            const currentGradeFilter = document.getElementById('chart-filter-grade').value;
-            const currentSemFilter = document.getElementById('chart-filter-sem').value;
-            
-            let filtered = state.subjects;
-            if (currentGradeFilter !== 'all') {
-                filtered = filtered.filter(s => s.grade === currentGradeFilter);
-            }
-            if (currentSemFilter !== 'all') {
-                filtered = filtered.filter(s => s.semester === parseInt(currentSemFilter));
-            }
-
-            select.innerHTML = '<option value="all">全部学科</option>';
-            filtered.forEach(s => {
-                const opt = document.createElement('option');
-                opt.value = s.id;
-                opt.innerText = `${s.name} (${s.grade} - Sem ${s.semester})`;
-                select.appendChild(opt);
-            });
-        }
-
-        function updateAnalyticsView() {
-            const gradeFilter = document.getElementById('chart-filter-grade').value;
-            const semFilter = document.getElementById('chart-filter-sem').value;
-            const subFilter = document.getElementById('chart-filter-sub').value;
-
-            let targetSubjects = state.subjects;
-            if (gradeFilter !== 'all') targetSubjects = targetSubjects.filter(s => s.grade === gradeFilter);
-            if (semFilter !== 'all') targetSubjects = targetSubjects.filter(s => s.semester === parseInt(semFilter));
-            if (subFilter !== 'all') targetSubjects = targetSubjects.filter(s => s.id === subFilter);
-
-            const validSubjects = targetSubjects.filter(s => calculateSubjectScore(s) !== null);
-
-            if (validSubjects.length > 0) {
-                let highest = validSubjects[0];
-                let lowest = validSubjects[0];
-                let totalScores = 0;
-
-                validSubjects.forEach(s => {
-                    const sc = calculateSubjectScore(s);
-                    totalScores += sc;
-                    if (sc > calculateSubjectScore(highest)) highest = s;
-                    if (sc < calculateSubjectScore(lowest)) lowest = s;
-                });
-
-                document.getElementById('stat-highest-name').innerText = highest.name;
-                document.getElementById('stat-highest-score').innerText = calculateSubjectScore(highest);
-
-                document.getElementById('stat-lowest-name').innerText = lowest.name;
-                document.getElementById('stat-lowest-score').innerText = calculateSubjectScore(lowest);
-
-                const avg = totalScores / validSubjects.length;
-                document.getElementById('stat-filtered-avg').innerText = avg.toFixed(2);
-                document.getElementById('stat-filtered-count').innerText = `基于 ${validSubjects.length} 门有效学科数据`;
-            } else {
-                document.getElementById('stat-highest-name').innerText = "-";
-                document.getElementById('stat-highest-score').innerText = "-";
-                document.getElementById('stat-lowest-name').innerText = "-";
-                document.getElementById('stat-lowest-score').innerText = "-";
-                document.getElementById('stat-filtered-avg').innerText = "0.00";
-                document.getElementById('stat-filtered-count').innerText = "暂无有效数据";
-            }
-
-            renderMainBarChart(targetSubjects, gradeFilter, semFilter);
-            renderDistributionPieChart(targetSubjects);
-        }
-
-        function renderMainBarChart(subjects, gradeFilter, semFilter) {
-            const ctx = document.getElementById('mainBarChart').getContext('2d');
-            if (mainBarChartInstance) mainBarChartInstance.destroy();
-
-            const validSubjects = subjects.filter(s => calculateSubjectScore(s) !== null);
-            const labels = validSubjects.map(s => `${s.name} (${s.grade})`);
-            const scores = validSubjects.map(s => calculateSubjectScore(s));
-
-            let benchmarkValue = 0;
-            const targetGrade = gradeFilter !== 'all' ? gradeFilter : state.activeGrade;
-
-            if (semFilter === '1') benchmarkValue = getSemesterStats(targetGrade, 1).avg;
-            else if (semFilter === '2') benchmarkValue = getSemesterStats(targetGrade, 2).avg;
-            else benchmarkValue = getYearlyAverage(targetGrade);
-
-            const benchmarkData = validSubjects.map(() => benchmarkValue);
-
-            document.getElementById('bar-chart-subtitle').innerText = gradeFilter === 'all' ? '跨年级全视角' : `${gradeFilter || '指定年级'} 视角`;
-
-            mainBarChartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [
-                        {
-                            label: '学科加权得分',
-                            data: scores,
-                            backgroundColor: scores.map(s => getScoreColorConfig(s).hex),
-                            borderRadius: 8,
-                            order: 2
-                        },
-                        {
-                            label: `基准线 (${benchmarkValue.toFixed(2)})`,
-                            data: benchmarkData,
-                            type: 'line',
-                            borderColor: 'rgba(244, 63, 94, 0.9)',
-                            borderWidth: 2,
-                            borderDash: [5, 5],
-                            pointRadius: 0,
-                            fill: false,
-                            order: 1
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'top', labels: { font: { family: 'Inter', size: 12 } } },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const score = context.raw;
-                                    const cfg = getScoreColorConfig(score);
-                                    return `${context.dataset.label}: ${score} 分 (${cfg.label})`;
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: { beginAtZero: true, max: 100, grid: { color: '#f1f5f9' } },
-                        x: { grid: { display: false } }
-                    }
-                }
-            });
-        }
-
-        function renderDistributionPieChart(subjects) {
-            const ctx = document.getElementById('distributionPieChart').getContext('2d');
-            if (distributionPieChartInstance) distributionPieChartInstance.destroy();
-
-            let excellent = 0, medium = 0, fail = 0;
-            subjects.forEach(s => {
-                const sc = calculateSubjectScore(s);
-                if (sc !== null) {
-                    if (sc >= 80) excellent++;
-                    else if (sc >= 60) medium++;
-                    else fail++;
-                }
-            });
-
-            distributionPieChartInstance = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['优秀 (≥80)', '中等 (60-79)', '不及格 (<60)'],
-                    datasets: [{
-                        data: [excellent, medium, fail],
-                        backgroundColor: ['#10b981', '#3b82f6', '#f43f5e'],
-                        borderWidth: 3,
-                        borderColor: '#ffffff'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    cutout: '70%'
-                }
-            });
-        }
-
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            let bgClass = 'bg-slate-800 text-white';
-            if (type === 'success') bgClass = 'bg-emerald-600 text-white';
-            if (type === 'warning') bgClass = 'bg-amber-600 text-white';
-
-            toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${bgClass}`;
-            toast.innerHTML = `<span>${message}</span>`;
-            container.appendChild(toast);
-
-            setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
-        let pendingConfirmAction = null;
-        function showConfirmModal(title, msg, onConfirm) {
-            document.getElementById('confirm-modal-title').innerText = title;
-            document.getElementById('confirm-modal-msg').innerText = msg;
-            pendingConfirmAction = onConfirm;
-            document.getElementById('confirm-modal').classList.remove('hidden');
-        }
-
-        function escapeHtml(str) {
-            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        }
-
-        window.onload = function() {
-            loadState();
-            renderTable();
-
-            document.getElementById('confirm-modal-cancel').onclick = () => {
-                document.getElementById('confirm-modal').classList.add('hidden');
-                pendingConfirmAction = null;
-            };
-            document.getElementById('confirm-modal-action').onclick = () => {
-                if (pendingConfirmAction) pendingConfirmAction();
-                document.getElementById('confirm-modal').classList.add('hidden');
-                pendingConfirmAction = null;
-            };
-
-            document.getElementById('import-subjects-form').onsubmit = (e) => {
-                e.preventDefault();
-                const checkedBoxes = document.querySelectorAll('input[name="import-sub-item"]:checked');
-                
-                if (checkedBoxes.length === 0) {
-                    showToast("请至少勾选一门要导入的学科", "warning");
-                    return;
-                }
-
-                let importedCount = 0;
-                checkedBoxes.forEach(cb => {
-                    const sourceSubId = cb.value;
-                    const sourceSub = state.subjects.find(s => s.id === sourceSubId);
-
-                    if (sourceSub) {
-                        const newId = 'sub_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4);
-                        state.subjects.push({
-                            id: newId,
-                            grade: state.activeGrade,
-                            semester: state.activeSemester,
-                            name: sourceSub.name,
-                            credits: sourceSub.credits,
-                            finalScore: '-',
-                            coursework: '-',
-                            assessment: '-',
-                            exam: '-',
-                            starred: false,
-                            isWeighted: sourceSub.isWeighted !== undefined ? sourceSub.isWeighted : true,
-                            weights: sourceSub.weights ? { ...sourceSub.weights } : { ...DEFAULT_WEIGHTS }
-                        });
-                        importedCount++;
-                    }
-                });
-
-                saveState();
-                renderTable();
-                closeImportSubjectsModal();
-                showToast(`成功将 ${importedCount} 门学科导入到【${state.activeGrade} - Sem ${state.activeSemester}】！`, "success");
-            };
-
-            ['global-w-cw', 'global-w-ass', 'global-w-exam'].forEach(id => {
-                document.getElementById(id).oninput = validateGlobalWeightSum;
-            });
-
-            document.getElementById('settings-form').onsubmit = (e) => {
-                e.preventDefault();
-                if (!validateGlobalWeightSum()) {
-                    showToast("默认权重占比之和必须等于 100%", "warning");
-                    return;
-                }
-                DEFAULT_WEIGHTS = {
-                    cw: Number(document.getElementById('global-w-cw').value),
-                    ass: Number(document.getElementById('global-w-ass').value),
-                    exam: Number(document.getElementById('global-w-exam').value)
-                };
-
-                const applyAll = document.getElementById('apply-to-existing-subjects').checked;
-                if (applyAll) {
-                    state.subjects.forEach(s => {
-                        s.weights = { ...DEFAULT_WEIGHTS };
-                    });
-                }
-
-                saveState();
-                renderTable();
-                closeSettingsModal();
-                showToast("系统设置更新成功！", "success");
-            };
-
-            ['edit-w-cw', 'edit-w-ass', 'edit-w-exam'].forEach(id => {
-                document.getElementById(id).oninput = validateWeightSumModal;
-            });
-
-            document.getElementById('subject-form').onsubmit = (e) => {
-                e.preventDefault();
-                
-                const isWeighted = document.getElementById('edit-is-weighted').checked;
-
-                const parsedFinal = parseScoreInput(document.getElementById('edit-final-score').value);
-                const parsedCw = parseScoreInput(document.getElementById('edit-cw').value);
-                const parsedAss = parseScoreInput(document.getElementById('edit-ass').value);
-                const parsedExam = parseScoreInput(document.getElementById('edit-exam').value);
-
-                if (!isWeighted && parsedFinal === null) {
-                    showToast("最后得分请输入 0-100 的有效数字或无成绩符号 '-'", "warning");
-                    return;
-                }
-
-                if (parsedCw === null || parsedAss === null || parsedExam === null) {
-                    showToast("成绩请输入 0-100 的有效数字或无成绩符号 '-'", "warning");
-                    return;
-                }
-
-                if (isWeighted && !validateWeightSumModal()) {
-                    showToast("三种权重占比之和必须等于 100%", "warning");
-                    return;
-                }
-
-                const subjectId = document.getElementById('edit-subject-id').value;
-                const subject = state.subjects.find(s => s.id === subjectId);
-                if (subject) {
-                    subject.name = document.getElementById('edit-name').value.trim();
-                    subject.credits = parseFloat(document.getElementById('edit-credits').value) || 0;
-                    subject.isWeighted = isWeighted;
-                    
-                    subject.finalScore = parsedFinal;
-                    subject.coursework = parsedCw;
-                    subject.assessment = parsedAss;
-                    subject.exam = parsedExam;
-
-                    subject.weights = {
-                        cw: Number(document.getElementById('edit-w-cw').value),
-                        ass: Number(document.getElementById('edit-w-ass').value),
-                        exam: Number(document.getElementById('edit-w-exam').value)
-                    };
-
-                    saveState();
-                    renderTable();
-                    closeSubjectModal();
-                    showToast("学科数据修改成功！", "success");
-                }
-            };
-        };
-    </script>
-
-    <!-- Firebase Cloud Sync Module -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-        import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyAnZ40kpu52ij6NNsYq-qUNHMrgVVevWtI",
-            authDomain: "acacemic-result.firebaseapp.com",
-            projectId: "acacemic-result",
-            storageBucket: "acacemic-result.firebasestorage.app",
-            messagingSenderId: "290269584834",
-            appId: "1:290269584834:web:096482403468f528bcca5b",
-            measurementId: "G-6K0LSZ8FZX"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        const provider = new GoogleAuthProvider();
-
-        let currentUser = null;
-        let unsubscribeSync = null;
-
-        window.loginWithGoogle = async () => {
-            try {
-                await signInWithPopup(auth, provider);
-                showToast("Google 登录成功！", "success");
-            } catch (error) {
-                console.error(error);
-                showToast("登录失败：" + error.message, "warning");
-            }
-        };
-
-        window.logoutGoogle = async () => {
-            try {
-                await signOut(auth);
-                if (unsubscribeSync) unsubscribeSync();
-                showToast("已退出登录", "info");
-            } catch (error) {
-                console.error(error);
-            }
-        };
-
-        onAuthStateChanged(auth, async (user) => {
-            const loggedOutDiv = document.getElementById('logged-out-view');
-            const loggedInDiv = document.getElementById('logged-in-view');
-            const avatarImg = document.getElementById('user-avatar-img');
-            const avatarFallback = document.getElementById('user-avatar-fallback');
-            const userInfoEl = document.getElementById('user-info');
-            const syncIndicator = document.getElementById('nav-sync-indicator');
-
-            if (user) {
-                currentUser = user;
-                loggedOutDiv.classList.add('hidden');
-                loggedInDiv.classList.remove('hidden');
-
-                const displayName = user.displayName || user.email || '已登录账号';
-                userInfoEl.innerText = displayName;
-                userInfoEl.title = user.email ? `${displayName} (${user.email})` : displayName;
-
-                if (user.photoURL) {
-                    avatarImg.onload = () => {
-                        avatarImg.classList.remove('hidden');
-                        avatarFallback.classList.add('hidden');
-                    };
-                    avatarImg.onerror = () => {
-                        avatarImg.classList.add('hidden');
-                        avatarFallback.classList.remove('hidden');
-                    };
-                    avatarImg.src = user.photoURL;
-                } else {
-                    avatarImg.src = '';
-                    avatarImg.classList.add('hidden');
-                    avatarFallback.classList.remove('hidden');
-                }
-
-                syncIndicator.classList.remove('hidden');
-
-                listenToCloudData(user.uid);
-            } else {
-                currentUser = null;
-                loggedOutDiv.classList.remove('hidden');
-                loggedInDiv.classList.add('hidden');
-                avatarImg.src = '';
-                avatarImg.classList.add('hidden');
-                avatarFallback.classList.remove('hidden');
-
-                syncIndicator.classList.add('hidden');
-                if (unsubscribeSync) unsubscribeSync();
-                
-                loadState();
-                renderTable();
-            }
-        });
-
-        function listenToCloudData(uid) {
-            const userDocRef = doc(db, "users", uid);
-            unsubscribeSync = onSnapshot(userDocRef, (docSnap) => {
-                if (docSnap.exists()) {
-                    const data = docSnap.data();
-                    if (data.subjects) state.subjects = data.subjects;
-                    if (data.gradesList) state.gradesList = data.gradesList;
-                    if (data.globalWeights) DEFAULT_WEIGHTS = data.globalWeights;
-                    
-                    if (!state.activeGrade && state.gradesList.length > 0) {
-                        state.activeGrade = state.gradesList[0];
-                    }
-
-                    populateGradeDropdown();
-                    renderTable();
-                } else {
-                    syncToCloud();
-                }
-            });
-        }
-
-        async function syncToCloud() {
-            if (!currentUser) return;
-            try {
-                const userDocRef = doc(db, "users", currentUser.uid);
-                await setDoc(userDocRef, {
-                    subjects: state.subjects,
-                    gradesList: state.gradesList,
-                    globalWeights: DEFAULT_WEIGHTS,
-                    updatedAt: new Date().toISOString()
-                }, { merge: true });
-            } catch (err) {
-                console.error("云端同步失败:", err);
-            }
-        }
-
-        window.saveState = function() {
-            localStorage.setItem('grade_tracker_subjects_v3', JSON.stringify(state.subjects));
-            localStorage.setItem('grade_tracker_grades_v3', JSON.stringify(state.gradesList));
-            localStorage.setItem('grade_tracker_global_weights', JSON.stringify(DEFAULT_WEIGHTS));
-            
-            updateGlobalCards();
-            if (state.activePage === 'analytics') updateAnalyticsView();
-
-            if (currentUser) {
-                syncToCloud();
-            }
-        };
-    </script>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> 不及格
+              (&lt;60)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- JavaScript App Logic -->
+  <script src="script.js"></script>
+
+  <!-- Firebase Cloud Sync Module -->
+  <script type="module" src="firebase.js"></script>
 </body>
+
 </html>
